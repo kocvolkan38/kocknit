@@ -104,7 +104,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     success: true,
     app: 'KocKnit',
-    version: '1.1.1',
+    version: '1.1.2',
     defaultProjectsDir: PROJECTS_DIR,
     time: new Date().toISOString()
   });

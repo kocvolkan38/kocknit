@@ -3363,7 +3363,8 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   // 18. BACKUPS MODAL (YEDEK), ABOUT MODAL (HAKKINDA), SERVER SYNC & GITHUB UPDATER
-  const APP_DEFAULT_VERSION = '1.1.1';
+  const APP_DEFAULT_VERSION = '1.1.2';
+  const GITHUB_UPDATE_REPO = 'kocvolkan38/kocknit';
   const backupsListEl = document.getElementById('backups-list');
   const backupsCountBadge = document.getElementById('backups-count-badge');
   const backupsFilterActiveBtn = document.getElementById('backups-filter-active-btn');
@@ -3525,14 +3526,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const syncSaveTestBtn = document.getElementById('sync-save-test-btn');
   const syncNowBtn = document.getElementById('sync-now-btn');
 
-  const githubRepoInput = document.getElementById('github-repo-input');
   const updateStatusBox = document.getElementById('update-status-box');
   const updateProgressWrap = document.getElementById('update-progress-wrap');
   const updateProgressLabel = document.getElementById('update-progress-label');
   const updateProgressPct = document.getElementById('update-progress-pct');
   const updateProgressFill = document.getElementById('update-progress-fill');
   const checkUpdatesBtn = document.getElementById('check-updates-btn');
-  const installUpdateBtn = document.getElementById('install-update-btn');
 
   let currentAppVersion = APP_DEFAULT_VERSION;
   try {
@@ -3729,8 +3728,7 @@ document.addEventListener('DOMContentLoaded', () => {
       projectStore.saveSyncConfig({
         enabled: false,
         serverUrl: rawUrl,
-        folder: syncServerFolderInput?.value || '',
-        githubRepo: githubRepoInput?.value || ''
+        folder: syncServerFolderInput?.value || ''
       });
       updateSyncBadgesUI('disabled');
       showToast('ℹ️ Sunucu senkronizasyonu kapatıldı');
@@ -3748,8 +3746,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cfg = projectStore.saveSyncConfig({
       enabled: true,
       serverUrl: rawUrl,
-      folder: syncServerFolderInput?.value || '',
-      githubRepo: githubRepoInput?.value || ''
+      folder: syncServerFolderInput?.value || ''
     });
     if (syncServerUrlInput && cfg.serverUrl) {
       syncServerUrlInput.value = cfg.serverUrl;
@@ -3797,8 +3794,30 @@ document.addEventListener('DOMContentLoaded', () => {
     await runLiveSyncAndRefreshCurrent(false);
   });
 
-  // GitHub Release Checker & In-App APK Downloader
-  let pendingUpdateInfo = null; // { version, apkUrl, apkName, releaseUrl }
+  // Single Smart Update Button: "Güncellemeleri Denetle" -> transforms into "Güncelle" if newer release exists
+  let pendingUpdateInfo = null; // { version, apkUrl, apkName, isDirectApk }
+  let isDownloadingUpdate = false;
+
+  function setUpdateButtonState(mode, versionLabel = '') {
+    if (!checkUpdatesBtn) return;
+    if (mode === 'ready-to-install') {
+      checkUpdatesBtn.disabled = false;
+      checkUpdatesBtn.classList.add('btn-primary');
+      checkUpdatesBtn.innerHTML = `<span class="inline-icon">${iconSvg('download', 'v-icon v-icon-sm')}</span> Güncelle${versionLabel ? ` (v${versionLabel})` : ''}`;
+    } else if (mode === 'checking') {
+      checkUpdatesBtn.disabled = true;
+      checkUpdatesBtn.classList.remove('btn-primary');
+      checkUpdatesBtn.innerHTML = `<span class="inline-icon">${iconSvg('refresh', 'v-icon v-icon-sm')}</span> Denetleniyor...`;
+    } else if (mode === 'downloading') {
+      checkUpdatesBtn.disabled = true;
+      checkUpdatesBtn.classList.add('btn-primary');
+      checkUpdatesBtn.innerHTML = `<span class="inline-icon">${iconSvg('download', 'v-icon v-icon-sm')}</span> İndiriliyor...`;
+    } else {
+      checkUpdatesBtn.disabled = false;
+      checkUpdatesBtn.classList.remove('btn-primary');
+      checkUpdatesBtn.innerHTML = `<span class="inline-icon">${iconSvg('refresh', 'v-icon v-icon-sm')}</span> Güncellemeleri Denetle`;
+    }
+  }
 
   function compareSemver(a, b) {
     const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -3814,23 +3833,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   checkUpdatesBtn?.addEventListener('click', async () => {
-    const repo = (githubRepoInput?.value || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
-    if (!repo || !repo.includes('/')) {
-      if (updateStatusBox) updateStatusBox.textContent = '⚠️ Lütfen geçerli bir GitHub deposu girin (ör. kullanici/kocknit).';
+    if (isDownloadingUpdate) return;
+
+    // If an update was already found, clicking the transformed "Güncelle" button installs it!
+    if (pendingUpdateInfo && pendingUpdateInfo.apkUrl) {
+      if (
+        pendingUpdateInfo.isDirectApk &&
+        typeof window.AndroidBridge !== 'undefined' &&
+        typeof window.AndroidBridge.downloadAndInstallUpdate === 'function'
+      ) {
+        isDownloadingUpdate = true;
+        updateProgressWrap?.classList.remove('hidden');
+        if (updateProgressLabel) updateProgressLabel.textContent = 'Güncelleme indiriliyor...';
+        if (updateProgressPct) updateProgressPct.textContent = '0%';
+        if (updateProgressFill) updateProgressFill.style.width = '0%';
+        setUpdateButtonState('downloading');
+        window.AndroidBridge.downloadAndInstallUpdate(pendingUpdateInfo.apkUrl, pendingUpdateInfo.apkName);
+      } else {
+        window.open(pendingUpdateInfo.apkUrl, '_blank');
+      }
       return;
     }
-    projectStore.saveSyncConfig({ githubRepo: repo });
+
     pendingUpdateInfo = null;
-    installUpdateBtn?.classList.add('hidden');
     updateProgressWrap?.classList.add('hidden');
-    if (updateStatusBox) updateStatusBox.textContent = '🔄 GitHub üzerinden yeni sürüm kontrol ediliyor...';
+    setUpdateButtonState('checking');
+    if (updateStatusBox) updateStatusBox.textContent = '🔄 Yeni sürüm kontrol ediliyor...';
 
     try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_UPDATE_REPO}/releases/latest`, {
         headers: { Accept: 'application/vnd.github+json' }
       });
       if (res.status === 404) {
-        if (updateStatusBox) updateStatusBox.textContent = 'ℹ️ Bu depoda henüz yayınlanmış bir GitHub sürümü (Release) bulunmuyor.';
+        setUpdateButtonState('check');
+        if (updateStatusBox) updateStatusBox.textContent = 'ℹ️ Henüz yayınlanmış yeni sürüm bulunmuyor.';
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3849,39 +3885,20 @@ document.addEventListener('DOMContentLoaded', () => {
           isDirectApk: !!apkAsset
         };
         if (updateStatusBox) {
-          updateStatusBox.innerHTML = `✨ <strong>Yeni sürüm mevcut: v${latestVer}</strong> (Mevcut: v${currentAppVersion})`
-            + (apkAsset ? '' : '<br><span style="font-size:11px;color:var(--text-muted);">Bu sürümde doğrudan APK eki yok, GitHub sayfası açılacak.</span>');
+          updateStatusBox.innerHTML = `✨ <strong>Yeni sürüm mevcut: v${latestVer}</strong> (Mevcut: v${currentAppVersion})`;
         }
-        installUpdateBtn?.classList.remove('hidden');
+        setUpdateButtonState('ready-to-install', latestVer);
       } else {
+        setUpdateButtonState('check');
         if (updateStatusBox) {
           updateStatusBox.textContent = `✅ Güncel sürümü kullanıyorsunuz (v${currentAppVersion}).`;
         }
       }
     } catch (err) {
+      setUpdateButtonState('check');
       if (updateStatusBox) {
         updateStatusBox.textContent = `❌ Güncelleme kontrol edilemedi: ${err.message || 'Bağlantı hatası'}`;
       }
-    }
-  });
-
-  installUpdateBtn?.addEventListener('click', () => {
-    if (!pendingUpdateInfo || !pendingUpdateInfo.apkUrl) return;
-
-    if (
-      pendingUpdateInfo.isDirectApk &&
-      typeof window.AndroidBridge !== 'undefined' &&
-      typeof window.AndroidBridge.downloadAndInstallUpdate === 'function'
-    ) {
-      updateProgressWrap?.classList.remove('hidden');
-      if (updateProgressLabel) updateProgressLabel.textContent = 'Güncelleme indiriliyor...';
-      if (updateProgressPct) updateProgressPct.textContent = '0%';
-      if (updateProgressFill) updateProgressFill.style.width = '0%';
-      installUpdateBtn.disabled = true;
-      checkUpdatesBtn.disabled = true;
-      window.AndroidBridge.downloadAndInstallUpdate(pendingUpdateInfo.apkUrl, pendingUpdateInfo.apkName);
-    } else {
-      window.open(pendingUpdateInfo.apkUrl, '_blank');
     }
   });
 
@@ -3903,14 +3920,15 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.kocknitUpdateFinished = (success, message) => {
-    if (installUpdateBtn) installUpdateBtn.disabled = false;
-    if (checkUpdatesBtn) checkUpdatesBtn.disabled = false;
+    isDownloadingUpdate = false;
     if (success) {
       if (updateProgressPct) updateProgressPct.textContent = '100%';
       if (updateProgressFill) updateProgressFill.style.width = '100%';
       if (updateProgressLabel) updateProgressLabel.textContent = 'İndirme tamamlandı, kurulum başlatılıyor...';
       if (updateStatusBox) updateStatusBox.textContent = '📦 İndirme tamamlandı, güncelleme kurulumu açılıyor...';
+      setUpdateButtonState('ready-to-install', pendingUpdateInfo?.version || '');
     } else {
+      setUpdateButtonState(pendingUpdateInfo ? 'ready-to-install' : 'check', pendingUpdateInfo?.version || '');
       if (updateStatusBox) updateStatusBox.textContent = `❌ Güncelleme indirilemedi: ${message || 'Bilinmeyen hata'}`;
       showToast('❌ Güncelleme indirilemedi');
     }
@@ -3921,8 +3939,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (syncEnabledCb) syncEnabledCb.checked = !!cfg.enabled;
     if (syncServerUrlInput) syncServerUrlInput.value = cfg.serverUrl || '';
     if (syncServerFolderInput) syncServerFolderInput.value = cfg.folder || '';
-    if (githubRepoInput) githubRepoInput.value = cfg.githubRepo || '';
     syncFolderBrowser?.classList.add('hidden');
+    if (!isDownloadingUpdate) {
+      pendingUpdateInfo = null;
+      setUpdateButtonState('check');
+      updateProgressWrap?.classList.add('hidden');
+      if (updateStatusBox) {
+        updateStatusBox.textContent = 'Güncellemeleri kontrol etmek için aşağıdaki butona dokunun.';
+      }
+    }
     updateSyncBadgesUI(projectStore.getSyncStatus().status);
     aboutModal?.classList.add('open');
   });
