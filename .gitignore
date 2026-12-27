@@ -1,0 +1,20 @@
+# Dependencies & caches
+node_modules/
+android/.gradle/
+android/.gradle-cache/
+android/app/build/
+android/build/
+android/app/src/main/assets/public/
+
+# Signing keystore & local build artifacts (APK is distributed via GitHub Releases)
+android/kocknit-release.jks
+*.keystore
+*.jks
+KocKnit.apk
+Knithub 1.4.apk+
+
+# User project data & local screenshots / temp files
+projects/
+*.tmp_*
+Screenshot_*.jpg
+.DS_Store

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KocKnit - Profesyonel Örgü Deseni Stüdyosu</title>
+  <link rel="stylesheet" href="css/style.css?v=20261227b">
+  <link rel="icon" type="image/svg+xml" href="kocknit.svg">
+</head>
+<body>
+
+  <!-- SINGLE-ROW TOP BAR (CAN TRANSFORM INTO FLOATING VERTICAL TOOLBAR) -->
+  <header id="app-header">
+    <!-- Drag handle visible only in floating vertical toolbar mode -->
+    <div id="toolbar-drag-handle" class="toolbar-drag-handle" title="Araç Çubuğunu Sürükle">⠿</div>
+
+    <!-- KocKnit Brand Button (opens dropdown menu in both modes) -->
+    <button id="brand-menu-btn" class="brand-menu-btn" type="button" title="KocKnit Menüsü">
+      <img src="kocknit.svg" alt="KocKnit Logo" class="brand-logo">
+      <span class="app-title">KocKnit</span>
+      <span class="brand-caret">▾</span>
+    </button>
+
+    <!-- Project Name Badge + Quick Save Icon + Sync Status Pill -->
+    <div id="project-name-badge" class="project-badge" title="İsmi değiştirmek için tıklayın">Nordik Kalp & Geometrik Motif</div>
+    <button id="quick-save-btn" class="btn-tool btn-quick-save" type="button" title="Kaydet (Ctrl+S)" data-icon="save"></button>
+    <button id="sync-status-pill" class="sync-status-pill hidden" type="button" title="Sunucu Senkronizasyon Durumu">
+      <span class="sync-dot"></span>
+      <span id="sync-status-text">Sunucu Çevrimiçi</span>
+    </button>
+
+    <!-- Compact Tools Strip -->
+    <div class="toolbar-tools-strip">
+      <!-- Kalem Modu / El Modu Hızlı Geçiş Butonu -->
+      <button id="mode-toggle-btn" class="btn-tool stylus-mode active" title="Kalem Modu / El Modu Değiştir">
+        <span class="tool-icon" data-icon="stylus"></span><span class="tool-label">Kalem</span>
+      </button>
+
+      <!-- Drawing Tools Group -->
+      <div class="tool-group" title="Çizim Araçları">
+        <button class="btn-tool active" data-tool="pen" title="Kalem (Tek İlmek Çiz)" data-icon="pen"></button>
+        <button class="btn-tool" data-tool="eraser" title="Silgi (Zemin Rengine Döndür)" data-icon="eraser"></button>
+        <button class="btn-tool" data-tool="bucket" title="Boya Kovası (Alanı Doldur)" data-icon="bucket"></button>
+        <button class="btn-tool" data-tool="line" title="Düz Çizgi Çiz" data-icon="line"></button>
+        <button class="btn-tool" data-tool="rect" title="Dikdörtgen Çiz" data-icon="rect"></button>
+        <button class="btn-tool" data-tool="picker" title="Damlalık (İlmek Rengini Al)" data-icon="picker"></button>
+        <button class="btn-tool" data-tool="pan" title="Kaydır (Deseni Sürükle / Boşluk Tuşu)" data-icon="pan"></button>
+      </div>
+
+      <!-- Selection Tools Group (Photoshop Style) -->
+      <div class="tool-group" title="Seçim Araçları">
+        <button class="btn-tool" data-tool="select_rect" title="Dikdörtgen Seçim" data-icon="select-rect"></button>
+        <button class="btn-tool" data-tool="select_ellipse" title="Elips / Çember Seçim" data-icon="select-ellipse"></button>
+        <button class="btn-tool" data-tool="select_lasso" title="Kement / Serbest Seçim (Lasso)" data-icon="select-lasso"></button>
+      </div>
+
+      <!-- Undo / Redo, Clear & Grid Contrast Group -->
+      <div class="tool-group" title="Geri Al / İleri Al / Temizle / Izgara">
+        <button id="undo-btn" class="btn-tool" title="Geri Al (Ctrl+Z)" data-icon="undo" disabled></button>
+        <button id="redo-btn" class="btn-tool" title="İleri Al (Ctrl+Y)" data-icon="redo" disabled></button>
+        <button id="clear-canvas-btn" class="btn-tool" title="Tüm Şablonu Temizle" data-icon="trash"></button>
+        <button id="toggle-grid-contrast-btn" class="btn-tool" type="button" title="Belirgin Piksel / Izgara Görünümünü Aç/Kapat" data-icon="grid"></button>
+      </div>
+
+      <!-- Project Transform Group (Rotate Left/Right & Flip Horizontal/Vertical) -->
+      <div class="tool-group" title="Projeyi Döndür / Simetri">
+        <button id="rotate-left-btn" class="btn-tool" type="button" title="Projeyi Sola 90° Döndür" data-icon="rotate-left"></button>
+        <button id="rotate-right-btn" class="btn-tool" type="button" title="Projeyi Sağa 90° Döndür" data-icon="rotate-right"></button>
+        <button id="flip-horizontal-btn" class="btn-tool" type="button" title="Yatay Simetri (Sol ↔ Sağ Aynala)" data-icon="flip-h"></button>
+        <button id="flip-vertical-btn" class="btn-tool" type="button" title="Dikey Simetri (Üst ↕ Alt Aynala)" data-icon="flip-v"></button>
+      </div>
+
+      <!-- Knitting Row Stepper (Satır Takipçisi) -->
+      <div class="row-stepper">
+        <button id="step-down-btn" class="stepper-btn" title="Bir Satır Aşağı İn (▼)" data-icon="chevron-down" data-icon-class="v-icon v-icon-sm"></button>
+        <span id="step-row-label" class="stepper-label">Satır 1</span>
+        <button id="step-up-btn" class="stepper-btn" title="Bir Satır Yukarı Çık (▲)" data-icon="chevron-up" data-icon-class="v-icon v-icon-sm"></button>
+        <button id="toggle-stepper-btn" class="btn-tool active" title="Satır Vurgusunu Aç/Kapat" data-icon="target"></button>
+      </div>
+    </div>
+
+    <div class="toolbar-spacer"></div>
+
+    <!-- Right-side Toolbar Mode & Collapse Controls -->
+    <div class="toolbar-end-controls">
+      <button id="dock-mode-btn" class="btn-tool btn-dock-toggle" title="Taşınabilir Dikey Araç Çubuğuna Dönüştür" data-icon="float"></button>
+      <button id="collapse-topbar-btn" class="btn-tool btn-collapse-top" title="Üst Barı Gizle" data-icon="chevron-up" data-icon-class="v-icon v-icon-sm"></button>
+    </div>
+  </header>
+
+  <!-- KOCKNIT BRAND DROPDOWN MENU (Body-level so never clipped) -->
+  <div id="kocknit-dropdown-menu" class="kocknit-dropdown-menu hidden" role="menu">
+    <button id="new-project-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="file-plus"></span><span>Yeni</span></button>
+    <button id="open-projects-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="folder"></span><span>Aç</span></button>
+    <button id="import-project-menu-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="import"></span><span>Dosyadan Aç (.json)</span></button>
+    <button id="save-project-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="save"></span><span>Kaydet</span></button>
+    <button id="save-as-project-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="copy"></span><span>Farklı Kaydet</span></button>
+    <button id="export-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="export"></span><span>Dışarı Aktar</span></button>
+    <button id="backups-menu-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="backup"></span><span>Yedek</span></button>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-submenu-group" id="appearance-submenu-group">
+      <button id="appearance-menu-btn" class="dropdown-item dropdown-submenu-trigger" type="button" aria-expanded="false">
+        <span class="menu-icon" data-icon="palette" data-icon-class="v-icon v-icon-sm"></span>
+        <span class="dropdown-item-text">Görünüm</span>
+        <span class="submenu-caret" data-icon="chevron-right" data-icon-class="v-icon v-icon-xs"></span>
+      </button>
+      <div id="appearance-submenu-panel" class="dropdown-submenu-panel hidden" role="group" aria-label="Görünüm Ayarları">
+        <div class="submenu-section-label">Tema</div>
+        <button class="dropdown-item submenu-option" type="button" data-theme-style="classic">
+          <span class="submenu-check" data-icon="check" data-icon-class="v-icon v-icon-xs"></span>
+          <span>Klasik</span>
+        </button>
+        <button class="dropdown-item submenu-option" type="button" data-theme-style="liquid-glass">
+          <span class="submenu-check" data-icon="check" data-icon-class="v-icon v-icon-xs"></span>
+          <span>Liquid Glass</span>
+        </button>
+        <button class="dropdown-item submenu-option" type="button" data-theme-style="koc">
+          <span class="submenu-check" data-icon="check" data-icon-class="v-icon v-icon-xs"></span>
+          <span>Koc</span>
+        </button>
+        <div class="dropdown-divider"></div>
+        <div class="submenu-section-label">Mod</div>
+        <div class="theme-mode-segment" role="group" aria-label="Renk Modu">
+          <button id="theme-mode-dark-btn" class="theme-mode-btn" type="button" data-theme-mode="dark">
+            <span class="inline-icon" data-icon="moon" data-icon-class="v-icon v-icon-xs"></span>
+            <span>Koyu</span>
+          </button>
+          <button id="theme-mode-light-btn" class="theme-mode-btn" type="button" data-theme-mode="light">
+            <span class="inline-icon" data-icon="sun" data-icon-class="v-icon v-icon-xs"></span>
+            <span>Açık</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="dropdown-divider"></div>
+    <button id="about-menu-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="info"></span><span>Hakkında</span></button>
+  </div>
+
+  <!-- COLOR SWATCH CONTEXT MENU (RIGHT-CLICK ON MACBOOK / LONG-PRESS ON TABLET) -->
+  <div id="swatch-context-menu" class="kocknit-dropdown-menu swatch-context-menu hidden" role="menu">
+    <div class="swatch-menu-header">
+      <span id="swatch-menu-dot" class="swatch-menu-dot"></span>
+      <span id="swatch-menu-hex" class="swatch-menu-hex">#FFFFFF</span>
+    </div>
+    <div class="dropdown-divider"></div>
+    <button id="swatch-menu-edit-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="palette"></span><span>Değiştir</span></button>
+    <button id="swatch-menu-copy-btn" class="dropdown-item" type="button"><span class="menu-icon" data-icon="copy"></span><span>Kopyala</span></button>
+    <button id="swatch-menu-delete-btn" class="dropdown-item dropdown-item-danger" type="button"><span class="menu-icon" data-icon="trash"></span><span>Sil</span></button>
+  </div>
+
+  <!-- MAIN WORKSPACE (SPLIT SCREEN) -->
+  <main id="main-workspace">
+    <!-- Top-edge arrow button to expand collapsed top bar -->
+    <button id="expand-topbar-btn" class="expand-topbar-btn" title="Üst Barı Göster" data-icon="chevron-down" data-icon-class="v-icon v-icon-sm"></button>
+
+    <!-- LEFT PANE: PIXEL-BY-PIXEL KNITTING CHART CANVAS -->
+    <section id="drawing-pane">
+      <canvas id="chart-canvas"></canvas>
+
+      <!-- Sliding Right Panel Toggle Arrow -->
+      <button id="toggle-right-pane-btn" class="toggle-right-pane-btn" title="Sağ Paneli Gizle">
+        <span class="pane-arrow-icon" data-icon="chevron-right" data-icon-class="v-icon v-icon-sm"></span>
+      </button>
+
+      <!-- Bottom HUD Pills (Status & Quick Mode Switch) -->
+      <div class="canvas-hud">
+        <div id="hud-palm-pill" class="hud-pill stylus" title="Modu değiştirmek için dokunun">
+          <span class="inline-icon" data-icon="stylus" data-icon-class="v-icon v-icon-sm"></span>
+          <span>Kalem Modu (El Ayası Korumalı)</span>
+        </div>
+      </div>
+
+      <!-- Floating Canvas Control Buttons -->
+      <div class="canvas-controls">
+        <div class="zoom-controls-pill" title="Yakınlaştır / Uzaklaştır">
+          <button id="zoom-in-btn" class="zoom-btn" title="Yakınlaştır (+)" data-icon="plus" data-icon-class="v-icon v-icon-sm"></button>
+          <button id="zoom-level-btn" class="zoom-level-btn" title="Yakınlaştırmayı Sıfırla (%100)">100%</button>
+          <button id="zoom-out-btn" class="zoom-btn" title="Uzaklaştır (-)" data-icon="minus" data-icon-class="v-icon v-icon-sm"></button>
+        </div>
+        <button id="reset-view-btn" class="btn-circle" title="Görünümü Ortala & Sıfırla" data-icon="target"></button>
+      </div>
+
+      <!-- Floating Selection Action Bar (Photoshop Marquee/Lasso Options — Draggable) -->
+      <div id="selection-action-bar" class="selection-action-bar hidden">
+        <span id="selection-drag-handle" class="selection-drag-handle" title="Seçim Çubuğunu Sürükle">⠿</span>
+        <span class="selection-status-badge" title="Seçim Çubuğunu Sürükle"><span class="inline-icon" data-icon="scissors" data-icon-class="v-icon v-icon-sm"></span> Seçili</span>
+        <button id="sel-transform-btn" class="btn-sel" title="Photoshop Free Transform - Boyutlandır / Ölçekle"><span class="inline-icon" data-icon="transform" data-icon-class="v-icon v-icon-sm"></span> Dönüştür</button>
+        <button id="sel-fill-btn" class="btn-sel" title="Seçili Alanı Aktif Renkle Doldur"><span class="inline-icon" data-icon="bucket" data-icon-class="v-icon v-icon-sm"></span> Doldur</button>
+        <button id="sel-copy-btn" class="btn-sel" title="Seçili Alanı Kopyala"><span class="inline-icon" data-icon="copy" data-icon-class="v-icon v-icon-sm"></span> Kopyala</button>
+        <button id="sel-paste-btn" class="btn-sel" title="Yapıştır ve Taşı"><span class="inline-icon" data-icon="paste" data-icon-class="v-icon v-icon-sm"></span> Yapıştır</button>
+        <button id="sel-delete-btn" class="btn-sel" title="Seçili Alanı Sil"><span class="inline-icon" data-icon="trash" data-icon-class="v-icon v-icon-sm"></span> Sil</button>
+        <button id="sel-apply-transform-btn" class="btn-sel btn-sel-confirm hidden" title="Dönüştürmeyi Onayla (Enter)"><span class="inline-icon" data-icon="check" data-icon-class="v-icon v-icon-sm"></span> Uygula</button>
+        <button id="sel-cancel-btn" class="btn-sel btn-sel-close" title="Seçimi Kaldır / İptal (Esc)" data-icon="close" data-icon-class="v-icon v-icon-sm"></button>
+      </div>
+    </section>
+
+    <!-- DRAGGABLE SPLIT RESIZE DIVIDER (LEFT / RIGHT) -->
+    <div id="split-divider" title="Genişliği ayarlamak için sürükleyin">
+      <div class="divider-handle"></div>
+    </div>
+
+    <!-- RIGHT PANE: 4 VERTICALLY RESIZABLE SECTIONS (DESENDEKİ RENKLER / RENKLER / KATMANLAR / ÖRGÜ KUMAŞI) -->
+    <section id="preview-pane">
+      <div class="right-pane-inner">
+        <!-- 0. TOP: PATTERN COLORS (DESENDEKİ RENKLER — AUTO-SORTED BY PIXEL COUNT, DETACHABLE) -->
+        <div id="right-pattern-colors-pane" class="right-sub-pane pattern-colors-sub-pane">
+          <div id="pattern-colors-drag-handle" class="palette-drag-handle" title="Desendeki Renkler Penceresini Sürükle">⠿</div>
+          <div class="pane-sub-header">
+            <div class="pane-title-group">
+              <button class="pane-fold-btn" data-fold-pane="patternColors" type="button" title="Desendeki Renkler Bölümünü Küçült / Aç"><span class="fold-arrow">▾</span></button>
+              <span class="pane-sub-title"><span class="inline-icon" data-icon="swatches" data-icon-class="v-icon v-icon-sm"></span> Desendeki Renkler</span>
+            </div>
+            <div class="palette-header-actions">
+              <button id="dock-pattern-colors-btn" class="btn-tool btn-dock-palette" type="button" title="Desendeki Renkleri Taşınabilir Araç Çubuğuna Dönüştür" data-icon="float" data-icon-class="v-icon v-icon-sm"></button>
+            </div>
+          </div>
+          <div class="pane-body-wrap">
+            <div id="pattern-colors-scroll-area" class="pane-scroll-area pattern-colors-scroll-area">
+              <div class="pattern-colors-container" id="pattern-colors-container">
+                <!-- Populated dynamically via app.js sorted by pixel count -->
+              </div>
+            </div>
+            <div id="pattern-colors-slidebar" class="pane-slidebar hidden">
+              <div class="pane-slidebar-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIVIDER 0: PATTERN COLORS <-> PALETTE -->
+        <div id="divider-pattern-palette" class="right-horizontal-divider" title="Desendeki Renkler / Renkler yüksekliğini ayarlamak için sürükleyin">
+          <div class="divider-handle-h"></div>
+        </div>
+
+        <!-- 1. USER COLOR PALETTE (CAN DETACH INTO FLOATING TOOLBAR) -->
+        <div id="right-palette-pane" class="right-sub-pane palette-sub-pane">
+          <div id="palette-drag-handle" class="palette-drag-handle" title="Renk Paletini Sürükle">⠿</div>
+          <div class="pane-sub-header">
+            <div class="pane-title-group">
+              <button class="pane-fold-btn" data-fold-pane="palette" type="button" title="Renkler Bölümünü Küçült / Aç"><span class="fold-arrow">▾</span></button>
+              <span class="pane-sub-title"><span class="inline-icon" data-icon="palette" data-icon-class="v-icon v-icon-sm"></span> Renkler</span>
+            </div>
+            <div class="palette-header-actions">
+              <div id="palette-trash-zone" class="palette-trash-zone" title="Rengi silmek için buraya bırakın">
+                <span class="inline-icon" data-icon="trash" data-icon-class="v-icon v-icon-sm"></span><span class="trash-label">Sil</span>
+              </div>
+              <button id="dock-palette-btn" class="btn-tool btn-dock-palette" type="button" title="Renk Paletini Taşınabilir Araç Çubuğuna Dönüştür" data-icon="float" data-icon-class="v-icon v-icon-sm"></button>
+            </div>
+          </div>
+          <div class="pane-body-wrap">
+            <div id="palette-scroll-area" class="pane-scroll-area palette-scroll-area">
+              <div class="palette-container" id="palette-container">
+                <!-- Injected via PaletteManager -->
+              </div>
+            </div>
+            <div id="palette-slidebar" class="pane-slidebar hidden">
+              <div class="pane-slidebar-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIVIDER 1: PALETTE <-> LAYERS -->
+        <div id="divider-palette-layers" class="right-horizontal-divider" title="Renkler / Katmanlar yüksekliğini ayarlamak için sürükleyin">
+          <div class="divider-handle-h"></div>
+        </div>
+
+        <!-- 2. MIDDLE: LAYERS (KATMANLAR) -->
+        <div id="right-layers-pane" class="right-sub-pane layers-sub-pane">
+          <div class="pane-sub-header">
+            <div class="pane-title-group">
+              <button class="pane-fold-btn" data-fold-pane="layers" type="button" title="Katmanlar Bölümünü Küçült / Aç"><span class="fold-arrow">▾</span></button>
+              <span class="pane-sub-title"><span class="inline-icon" data-icon="layers" data-icon-class="v-icon v-icon-sm"></span> Katmanlar</span>
+            </div>
+            <button id="add-layer-btn" class="btn-mini-add" type="button" title="Yeni Katman Ekle"><span class="inline-icon" data-icon="plus" data-icon-class="v-icon v-icon-xs"></span> Yeni</button>
+          </div>
+          <div class="pane-body-wrap">
+            <div id="layers-scroll-area" class="pane-scroll-area layers-scroll-area">
+              <div id="layers-list" class="layer-items-container">
+                <!-- Populated dynamically via app.js -->
+              </div>
+            </div>
+            <div id="layers-slidebar" class="pane-slidebar hidden">
+              <div class="pane-slidebar-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIVIDER 2: LAYERS <-> SWATCH PREVIEW -->
+        <div id="divider-layers-swatch" class="right-horizontal-divider" title="Katmanlar / Önizleme yüksekliğini ayarlamak için sürükleyin">
+          <div class="divider-handle-h"></div>
+        </div>
+
+        <!-- 3. BOTTOM: COTTON KNIT FABRIC PREVIEW -->
+        <div id="right-swatch-pane" class="right-sub-pane swatch-sub-pane">
+          <div class="pane-sub-header">
+            <div class="pane-title-group">
+              <button class="pane-fold-btn" data-fold-pane="swatch" type="button" title="Önizleme Bölümünü Küçült / Aç"><span class="fold-arrow">▾</span></button>
+              <span class="pane-sub-title"><span class="inline-icon" data-icon="fabric" data-icon-class="v-icon v-icon-sm"></span> Örgü Kumaşı</span>
+            </div>
+          </div>
+          <div class="preview-content">
+            <div id="swatch-wrap" class="preview-canvas-wrap active">
+              <canvas id="swatch-canvas"></canvas>
+              <div class="swatch-controls-stack">
+                <div class="swatch-zoom-controls" title="Önizleme Yakınlaştır / Uzaklaştır">
+                  <button id="swatch-zoom-in-btn" class="zoom-btn" type="button" title="Önizlemeyi Yakınlaştır" data-icon="plus" data-icon-class="v-icon v-icon-sm"></button>
+                  <button id="swatch-zoom-level-btn" class="zoom-level-btn" type="button" title="Önizlemeyi Sıfırla (%100)">100%</button>
+                  <button id="swatch-zoom-out-btn" class="zoom-btn" type="button" title="Önizlemeyi Uzaklaştır" data-icon="minus" data-icon-class="v-icon v-icon-sm"></button>
+                </div>
+                <button id="swatch-reset-view-btn" class="btn-circle btn-swatch-reset" type="button" title="Önizleme Görünümünü Ortala &amp; Sıfırla" data-icon="target"></button>
+              </div>
+              <div id="swatch-slidebar" class="pane-slidebar hidden">
+                <div class="pane-slidebar-thumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: SERVER PROJECTS LIST -->
+  <div id="projects-modal" class="modal-overlay">
+    <div class="modal-card projects-modal-card">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3 id="projects-modal-title" class="modal-title"><span class="inline-icon" data-icon="folder"></span> Sunucudaki Örgü Projeleriniz</h3>
+          <span id="projects-total-badge" class="badge" style="font-size:11px; background:var(--bg-tertiary); color:var(--text-secondary); padding:2px 8px; border-radius:12px;">0 Proje</span>
+        </div>
+        <button class="btn-close-modal">&times;</button>
+      </div>
+
+      <!-- Multi-select & Batch Toolbar -->
+      <div class="projects-batch-bar">
+        <label class="projects-select-all-label">
+          <input type="checkbox" id="select-all-projects-cb" class="custom-checkbox">
+          <span>Tümünü Seç</span>
+        </label>
+        <span id="selected-projects-count" class="selected-count-badge">0 seçildi</span>
+        <div class="projects-batch-actions">
+          <button id="import-projects-btn" class="btn-action-sm" type="button" title="Cihazdan .json proje dosyası içe aktar">
+            <span class="inline-icon" data-icon="import" data-icon-class="v-icon v-icon-sm"></span> Dosyadan İçe Aktar
+          </button>
+          <button id="bulk-delete-projects-btn" class="btn-danger-sm" disabled title="Seçili projeleri toplu sil">
+            <span class="inline-icon" data-icon="trash" data-icon-class="v-icon v-icon-sm"></span> Seçilenleri Sil
+          </button>
+          <button id="refresh-projects-btn" class="btn-action-sm" title="Projeleri Yenile" data-icon="refresh" data-icon-class="v-icon v-icon-sm"></button>
+        </div>
+      </div>
+
+      <div class="modal-body" style="padding-top: 8px;">
+        <div id="projects-grid" class="projects-grid">
+          <!-- Populated via API -->
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <div style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+          <span class="inline-icon" data-icon="info" data-icon-class="v-icon v-icon-sm"></span>
+          <span>Projeyi açmak için karta tıklayın. Kopyalama, yeniden adlandırma veya silme için kart altındaki butonları kullanabilirsiniz.</span>
+        </div>
+        <button class="btn-action btn-close-modal">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW PROJECT -->
+  <div id="new-project-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><span class="inline-icon" data-icon="file-plus"></span> Yeni Örgü Deseni</h3>
+        <button class="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="new-title-input">Desen Adı</label>
+          <input type="text" id="new-title-input" class="form-input" value="Yeni Örgü Deseni">
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex:1;">
+            <label for="new-cols-input">İlmek Sayısı (Genişlik)</label>
+            <input type="number" id="new-cols-input" class="form-input" value="32" min="8" max="150">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label for="new-rows-input">Satır Sayısı (Yükseklik)</label>
+            <input type="number" id="new-rows-input" class="form-input" value="32" min="8" max="150">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action btn-close-modal">İptal</button>
+        <button id="confirm-new-project-btn" class="btn-action btn-primary">Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVE AS PROJECT -->
+  <div id="save-as-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><span class="inline-icon" data-icon="copy"></span> Farklı Kaydet</h3>
+        <button class="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="save-as-title-input">Yeni Desen Adı</label>
+          <input type="text" id="save-as-title-input" class="form-input" value="">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action btn-close-modal">İptal</button>
+        <button id="confirm-save-as-btn" class="btn-action btn-primary">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD COLOR PICKER -->
+  <div id="color-picker-modal" class="modal-overlay">
+    <div class="modal-card color-picker-card">
+      <div class="modal-header">
+        <h3 id="cp-modal-title" class="modal-title"><span class="inline-icon" data-icon="palette"></span> Yeni İplik Rengi Ekle</h3>
+        <button class="btn-close-modal" type="button">&times;</button>
+      </div>
+      <div class="modal-body color-picker-body">
+        <div class="cp-canvas-wrap">
+          <canvas id="cp-sv-canvas" width="260" height="150"></canvas>
+        </div>
+        <div class="cp-hue-wrap">
+          <canvas id="cp-hue-canvas" width="260" height="22"></canvas>
+        </div>
+        <div class="cp-hex-row">
+          <div id="cp-preview-swatch" class="cp-preview-swatch"></div>
+          <input type="text" id="cp-hex-input" class="form-input cp-hex-input" value="#E63946" maxlength="7" spellcheck="false">
+        </div>
+        <div class="cp-presets-section">
+          <span class="cp-presets-label">Son Kullanılan Renkler:</span>
+          <div id="cp-presets-grid" class="cp-presets-grid"></div>
+        </div>
+      </div>
+      <div class="modal-footer cp-modal-footer">
+        <button class="btn-action btn-close-modal" type="button">Kapat</button>
+        <button id="cp-add-more-btn" class="btn-action" type="button" title="Palete ekle ve yeni renk seçmeye devam et"><span class="inline-icon" data-icon="plus" data-icon-class="v-icon v-icon-sm"></span> Ekle</button>
+        <button id="cp-confirm-btn" class="btn-action btn-primary" type="button"><span class="inline-icon" data-icon="check" data-icon-class="v-icon v-icon-sm"></span> Ekle &amp; Seç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT OPTIONS -->
+  <div id="export-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><span class="inline-icon" data-icon="export"></span> Deseni Dışa Aktar</h3>
+        <button class="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-secondary);">
+          Oluşturduğunuz deseni resim veya taşınabilir KocKnit proje dosyası olarak indirebilirsiniz:
+        </p>
+        <button id="export-project-json-btn" class="btn-action" style="justify-content: flex-start; padding: 12px; gap: 8px;">
+          <span class="inline-icon" data-icon="download"></span> <strong>Proje Dosyası (.json)</strong> - Tablette veya başka cihazda devam etmek için
+        </button>
+        <button id="export-chart-png-btn" class="btn-action" style="justify-content: flex-start; padding: 12px; gap: 8px;">
+          <span class="inline-icon" data-icon="grid"></span> <strong>Örgü Şeması (Chart PNG)</strong> - Numaralandırılmış ilmek ızgarası
+        </button>
+        <button id="export-swatch-png-btn" class="btn-action" style="justify-content: flex-start; padding: 12px; gap: 8px;">
+          <span class="inline-icon" data-icon="fabric"></span> <strong>Gerçekçi Örgü Kumaşı (Swatch PNG)</strong> - Pamuk ilmek önizlemesi
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action btn-close-modal">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOCAL ROLLING BACKUPS (YEDEK) -->
+  <div id="backups-modal" class="modal-overlay">
+    <div class="modal-card backups-modal-card">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3 class="modal-title"><span class="inline-icon" data-icon="backup"></span> Yerel Proje Yedekleri</h3>
+          <span id="backups-count-badge" class="badge" style="font-size:11px; background:var(--bg-tertiary); color:var(--text-secondary); padding:2px 8px; border-radius:12px;">0 Yedek</span>
+        </div>
+        <button class="btn-close-modal" type="button">&times;</button>
+      </div>
+      <div class="backups-toolbar">
+        <div class="backups-filter-group">
+          <button id="backups-filter-active-btn" class="btn-action-sm active" type="button">Aktif Proje</button>
+          <button id="backups-filter-all-btn" class="btn-action-sm" type="button">Tüm Yedekler</button>
+        </div>
+        <button id="backup-now-btn" class="btn-action-sm btn-primary-sm" type="button">
+          <span class="inline-icon" data-icon="backup" data-icon-class="v-icon v-icon-xs"></span> Şimdi Yedek Al
+        </button>
+      </div>
+      <div class="modal-body" style="padding-top: 8px;">
+        <p class="backups-hint">
+          Aktif çalıştığınız projede her 15 dakikada bir bu cihaza, asıl proje dosyasından ayrı olarak en fazla 3 güncel yedek alınır. Eski yedekler otomatik temizlenir.
+        </p>
+        <div id="backups-list" class="backups-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action btn-close-modal" type="button">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ABOUT, SERVER SYNC & GITHUB UPDATE (HAKKINDA) -->
+  <div id="about-modal" class="modal-overlay">
+    <div class="modal-card about-modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title"><span class="inline-icon" data-icon="info"></span> KocKnit Hakkında</h3>
+        <button class="btn-close-modal" type="button">&times;</button>
+      </div>
+      <div class="modal-body about-modal-body">
+        <!-- App Identity Hero -->
+        <div class="about-hero">
+          <img src="kocknit.svg" alt="KocKnit" class="about-logo">
+          <div class="about-hero-meta">
+            <div class="about-app-name">KocKnit <span id="about-version-badge" class="about-version-badge">v1.1.1</span></div>
+            <div class="about-app-subtitle">Profesyonel Örgü &amp; Tığ Deseni Stüdyosu</div>
+            <div id="about-platform-label" class="about-platform-label">Web Sürümü</div>
+          </div>
+        </div>
+
+        <!-- Server Synchronization Section -->
+        <div id="about-sync-section" class="about-card-section">
+          <div class="about-section-head">
+            <span class="about-section-title"><span class="inline-icon" data-icon="server" data-icon-class="v-icon v-icon-sm"></span> Sunucu Senkronizasyonu</span>
+            <span id="about-sync-badge" class="about-status-badge status-muted">Kapalı</span>
+          </div>
+          <label class="about-toggle-row">
+            <span class="toggle-switch">
+              <input type="checkbox" id="sync-enabled-cb">
+              <span class="toggle-slider"></span>
+            </span>
+            <span>Sunucuyla ortak proje senkronizasyonunu etkinleştir</span>
+          </label>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label for="sync-server-url-input">Sunucu Adresi (URL)</label>
+            <input type="url" id="sync-server-url-input" class="form-input" placeholder="http://sunucu-ip-adresiniz:5050">
+          </div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label for="sync-server-folder-input">Sunucu Proje Klasörü</label>
+            <div class="input-with-btn">
+              <input type="text" id="sync-server-folder-input" class="form-input" placeholder="/DATA/AppData/kocknit/projects (Varsayılan)">
+              <button id="sync-browse-folder-btn" class="btn-action-sm" type="button" title="Sunucudaki klasörleri tara">
+                <span class="inline-icon" data-icon="folder" data-icon-class="v-icon v-icon-sm"></span> Seç
+              </button>
+            </div>
+          </div>
+          <!-- Inline Server Folder Browser -->
+          <div id="sync-folder-browser" class="sync-folder-browser hidden">
+            <div class="sync-folder-browser-bar">
+              <span id="sync-folder-current-path" class="sync-folder-path">/DATA/AppData/kocknit/projects</span>
+              <button id="sync-folder-use-btn" class="btn-action-sm btn-primary-sm" type="button">Bu Klasörü Seç</button>
+            </div>
+            <div id="sync-folder-list" class="sync-folder-list"></div>
+          </div>
+          <div class="about-actions-row">
+            <button id="sync-save-test-btn" class="btn-action btn-primary" type="button">Kaydet &amp; Bağlan</button>
+            <button id="sync-now-btn" class="btn-action" type="button"><span class="inline-icon" data-icon="refresh" data-icon-class="v-icon v-icon-sm"></span> Şimdi Eşitle</button>
+          </div>
+        </div>
+
+        <!-- GitHub Update Checker Section -->
+        <div class="about-card-section">
+          <div class="about-section-head">
+            <span class="about-section-title"><span class="inline-icon" data-icon="download" data-icon-class="v-icon v-icon-sm"></span> Uygulama Güncellemesi (GitHub)</span>
+          </div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label for="github-repo-input">GitHub Deposu (kullanıcı/repo)</label>
+            <input type="text" id="github-repo-input" class="form-input" placeholder="kocvolkan38/kocknit">
+          </div>
+          <div id="update-status-box" class="update-status-box">
+            Güncellemeleri kontrol etmek için aşağıdaki butona dokunun.
+          </div>
+          <div id="update-progress-wrap" class="update-progress-wrap hidden">
+            <div class="update-progress-meta">
+              <span id="update-progress-label">Güncelleme indiriliyor...</span>
+              <span id="update-progress-pct">0%</span>
+            </div>
+            <div class="update-progress-track">
+              <div id="update-progress-fill" class="update-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="about-actions-row">
+            <button id="check-updates-btn" class="btn-action" type="button"><span class="inline-icon" data-icon="refresh" data-icon-class="v-icon v-icon-sm"></span> Güncellemeleri Denetle</button>
+            <button id="install-update-btn" class="btn-action btn-primary hidden" type="button"><span class="inline-icon" data-icon="download" data-icon-class="v-icon v-icon-sm"></span> Güncelle</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action btn-close-modal" type="button">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUT FOR IMPORTING .JSON / .KOCKNIT PROJECT FILES -->
+  <input type="file" id="import-project-file-input" accept=".json,.kocknit,application/json,text/plain" multiple style="display:none;">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
+
+  <!-- APPLICATION SCRIPTS -->
+  <script src="js/icons.js?v=20261227b"></script>
+  <script src="js/project-store.js?v=20261227b"></script>
+  <script src="js/history.js?v=20261227b"></script>
+  <script src="js/knit-renderer.js?v=20261227b"></script>
+  <script src="js/palette.js?v=20261227b"></script>
+  <script src="js/canvas-editor.js?v=20261227b"></script>
+  <script src="js/app.js?v=20261227b"></script>
+</body>
+</html>

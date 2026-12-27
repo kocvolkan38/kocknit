@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Yarn Ball Body with KocKnit Signature Gradient -->
+    <path android:pathData="M60,34a28,28 0 1,0 0,56a28,28 0 1,0 0,-56z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="32"
+                android:startY="34"
+                android:endX="88"
+                android:endY="90"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#38BDF8" />
+                <item android:offset="0.5" android:color="#818CF8" />
+                <item android:offset="1.0" android:color="#C084FC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Yarn twists -->
+    <path
+        android:pathData="M43,48 C50,40 70,40 77,48 C82,54 82,69 75,76 C68,83 52,83 45,76 C38,69 38,54 43,48 Z"
+        android:strokeColor="#D9FFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M39,61 C45,49 75,49 81,61 C84,68 74,78 60,80 C46,78 36,68 39,61 Z"
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M51,42 C56,52 56,72 51,82"
+        android:strokeColor="#BFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M69,42 C64,52 64,72 69,82"
+        android:strokeColor="#BFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+
+    <!-- Crossing Knitting Needles -->
+    <path
+        android:pathData="M28,28 L92,92"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#F43F5E"
+        android:pathData="M28,24a4,4 0 1,0 0,8a4,4 0 1,0 0,-8z" />
+
+    <path
+        android:pathData="M92,28 L28,92"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#F43F5E"
+        android:pathData="M92,24a4,4 0 1,0 0,8a4,4 0 1,0 0,-8z" />
+
+    <!-- Loose Yarn Tail -->
+    <path
+        android:pathData="M75,76 C85,82 88,88 92,96 C93,99 89,101 87,99"
+        android:strokeColor="#818CF8"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+</vector>
